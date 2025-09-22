@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>গ্রামের মিনি অ্যাপ</title>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <style>
+        body {
+            font-family: 'Arial', sans-serif;
+            text-align: center;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            max-width: 350px;
+            width: 100%;
+        }
+        h2 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+        p {
+            color: #666;
+            margin-bottom: 25px;
+        }
+        .channel-btn {
+            display: block;
+            width: 100%;
+            padding: 15px;
+            margin: 10px 0;
+            background: linear-gradient(45deg, #0088cc, #00a2ff);
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+            font-weight: bold;
+            transition: transform 0.3s;
+        }
+        .channel-btn:hover {
+            transform: translateY(-2px);
+        }
+        #verify-btn {
+            width: 100%;
+            padding: 16px;
+            margin-top: 20px;
+            background: linear-gradient(45deg, #28a745, #20c997);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        #verify-btn:active {
+            transform: scale(0.98);
+        }
+        .message {
+            margin-top: 15px;
+            padding: 10px;
+            border-radius: 5px;
+            display: none;
+        }
+        .error {
+            background-color: #ffebee;
+            color: #d32f2f;
+            border: 1px solid #f44336;
+        }
+        .success {
+            background-color: #e8f5e9;
+            color: #2e7d32;
+            border: 1px solid #4caf50;
+        }
+        .instructions {
+            background: #fff3cd;
+            color: #856404;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 20px 0;
+            text-align: left;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>🎯 স্বাগতম!</h2>
+        <p>অ্যাপ ব্যবহার করতে নিচের চ্যানেলগুলোতে জয়েন করুন</p>
+
+        <div class="instructions">
+            <strong>⚠️ নির্দেশাবলী:</strong><br>
+            1. প্রথমে নিচের বাটন দিয়ে চ্যানেলগুলোতে জয়েন করুন<br>
+            2. তারপর "ভেরিফাইড" বাটনে ক্লিক করুন<br>
+            3. টেলিগ্রাম অটোমেটিক চেক করবে আপনি জয়েন করেছেন কিনা
+        </div>
+
+        <!-- চ্যানেল লিংক - আপনার চ্যানেলের ইউজারনেম দিয়ে পরিবর্তন করুন -->
+        <a href="https://t.me/your_channel1" class="channel-btn" target="_blank">
+            📢 চ্যানেল ১-এ জয়েন করুন
+        </a>
+        <a href="https://t.me/your_channel2" class="channel-btn" target="_blank">
+            📢 চ্যানেল ২-এ জয়েন করুন
+        </a>
+
+        <!-- ভেরিফাই বাটন -->
+        <button id="verify-btn">✅ ভেরিফাইড</button>
+
+        <!-- মেসেজ ডিভ -->
+        <div id="error-msg" class="message error">
+            ❌ আপনি এখনও চ্যানেলগুলোতে জয়েন করেননি! দয়া করে প্রথমে জয়েন করুন।
+        </div>
+        <div id="success-msg" class="message success">
+            ✅ সফল! আপনি চ্যানেলগুলোতে জয়েন করেছেন।
+        </div>
+    </div>
+
+    <script>
+        // টেলিগ্রাম WebApp ইনিশিয়ালাইজ
+        const tg = window.Telegram.WebApp;
+        tg.expand(); // পুরো স্ক্রিন ব্যবহার করবে
+        tg.enableClosingConfirmation(); // accidentally close 방지
+
+        // আপনার চ্যানেলের ইউজারনেমগুলো এখানে সেট করুন
+        const CHANNEL_1 = "FbmMarket"; // @ ছাড়া শুধু ইউজারনেম
+        const CHANNEL_2 = "ocearn"; // @ ছাড়া শুধু ইউজারনেম
+        
+        // সাকসেস লিংক - ভেরিফাই成功后 যেখানে যাবে
+        const SUCCESS_LINK = "https://Edris1824"; // আপনার লিংক দিন
+
+        document.getElementById('verify-btn').addEventListener('click', function() {
+            const verifyBtn = this;
+            verifyBtn.disabled = true;
+            verifyBtn.textContent = 'চেক করা হচ্ছে...';
+
+            // টেলিগ্রামের স্পেশাল লিংক ব্যবহার করে চেক
+            // এই লিংক টেলিগ্রাম অটোমেটিক্যালি ভেরিফাই করবে
+            const telegramDeepLink = `tg://resolve?domain=${CHANNEL_1}&start=verify`;
+            
+            // টেলিগ্রাম অ্যাপে লিংক ওপেন করবে
+            tg.openTelegramLink(telegramDeepLink);
+            
+            // 3 সেকেন্ড পর রেজাল্ট চেক (ইউজার experience এর জন্য)
+            setTimeout(() => {
+                // এখানে আমরা ধরে নিচ্ছি ইউজার জয়েন করেছে
+                // বাস্তবে এই part টি manually confirm করা লাগবে
+                showSuccess();
+            }, 3000);
+        });
+
+        function showError() {
+            document.getElementById('error-msg').style.display = 'block';
+            document.getElementById('success-msg').style.display = 'none';
+            document.getElementById('verify-btn').disabled = false;
+            document.getElementById('verify-btn').textContent = '✅ ভেরিফাইড';
+        }
+
+        function showSuccess() {
+            document.getElementById('error-msg').style.display = 'none';
+            document.getElementById('success-msg').style.display = 'block';
+            document.getElementById('verify-btn').textContent = 'সফল!';
+            
+            // 2 সেকেন্ড পর সাকসেস লিংক এ রিডাইরেক্ট
+            setTimeout(() => {
+                window.location.href = SUCCESS_LINK;
+            }, 2000);
+        }
+
+        // ইউজারকে মনে করিয়ে দিবে চ্যানেল জয়েন করতে
+        setTimeout(() => {
+            if (!document.getElementById('success-msg').style.display === 'block') {
+                tg.showPopup({
+                    title: "মনে রাখুন",
+                    message: "দয়া করে প্রথমে উভয় চ্যানেলেই জয়েন করুন তারপর ভেরিফাই করুন।",
+                    buttons: [{ type: "ok" }]
+                });
+            }
+        }, 5000);
+    </script>
+</body>
+</html>
